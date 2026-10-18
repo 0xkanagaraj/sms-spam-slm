@@ -1,9 +1,10 @@
 import numpy as np
 import torch
 from peft import PeftModel
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoTokenizer
 
-from spam_slm.config import ADAPTER_DIR, BASE_MODEL, MAX_LENGTH
+from spam_slm.config import ADAPTER_DIR, MAX_LENGTH
+from spam_slm.model import load_base_model
 
 
 def pick_device() -> torch.device:
@@ -17,8 +18,7 @@ def pick_device() -> torch.device:
 def load_model():
     device = pick_device()
     tokenizer = AutoTokenizer.from_pretrained(ADAPTER_DIR)
-    base = AutoModelForSequenceClassification.from_pretrained(BASE_MODEL, num_labels=2)
-    base.config.pad_token_id = tokenizer.pad_token_id
+    base = load_base_model(tokenizer.pad_token_id)
     model = PeftModel.from_pretrained(base, ADAPTER_DIR).to(device).eval()
     return tokenizer, model, device
 

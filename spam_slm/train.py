@@ -3,7 +3,6 @@ import torch
 from datasets import Dataset
 from peft import LoraConfig, TaskType, get_peft_model
 from transformers import (
-    AutoModelForSequenceClassification,
     AutoTokenizer,
     DataCollatorWithPadding,
     Trainer,
@@ -12,6 +11,7 @@ from transformers import (
 
 from spam_slm import config
 from spam_slm.metrics import classification_metrics
+from spam_slm.model import load_base_model
 
 
 def to_dataset(path, tokenizer) -> Dataset:
@@ -34,8 +34,7 @@ def main() -> None:
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForSequenceClassification.from_pretrained(config.BASE_MODEL, num_labels=2)
-    model.config.pad_token_id = tokenizer.pad_token_id
+    model = load_base_model(tokenizer.pad_token_id)
 
     lora = LoraConfig(
         task_type=TaskType.SEQ_CLS,
